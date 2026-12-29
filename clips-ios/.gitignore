@@ -1,0 +1,16 @@
+# XcodeGen çıktıları depoya girmez
+Clips.xcodeproj/
+*.xcworkspace/
+Clips/Info.plist
+ClipsWidgets/Info.plist
+ClipsShare/Info.plist
+build/
+Payload/
+*.ipa
+*.mobileprovision
+*.p8
+*.cer
+*.csr
+fastlane/report.xml
+fastlane/README.md
+Gemfile.lock

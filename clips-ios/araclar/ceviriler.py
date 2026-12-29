@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Localizable.xcstrings üretir (kaynak dil Türkçe, İngilizce çeviri).
+Yeni metin eklerseniz SOZLUK'e "Türkçe": "English" satırı ekleyip çalıştırın:  python araclar/ceviriler.py
+Dizgi içi değişkenler: Int -> %lld, String/Text -> %@ (Swift'in ürettiği anahtar biçimi)."""
+import json, os
+
+SOZLUK = {
+ "%@ kaydedildi": "%@ saved",
+ "%lld klip kaydedildi": "%lld clips saved",
+ "Zaten kayıtlı: %@": "Already saved: %@",
+ "Kaydedilecek bir şey bulunamadı": "Nothing to save",
+ "%lld sayfa": "%lld pages",
+ "%lld sayfa · Quick Look ile aç": "%lld pages · Open with Quick Look",
+ "%lld klip çöp kutusuna taşındı": "%lld clips moved to Trash",
+ "%@, %lld klip": "%@, %lld clips",
+ "%lld klip · Panodan kaydet": "%lld clips · Save clipboard",
+ "%lld gün": "%lld days",
+ "Etiketi kaldır: %@": "Remove tag: %@",
+ "Renk %@": "Color %@",
+ "Algılanan tür: %@": "Detected type: %@",
+ "Sonraki seviye: %@ · %lld klip kaldı": "Next level: %@ · %lld clips to go",
+ "+ Panodan Kaydet": "+ Save Clipboard", "+ etiket": "+ tag",
+ "1. Kestirmeyi oluşturun": "1. Create the shortcut",
+ "2. Arkaya Dokun'a atayın": "2. Assign it to Back Tap",
+ "3. Ya da Eylem Düğmesi'ne": "3. Or to the Action button",
+ "4. Widget ekleyin": "4. Add the widget",
+ "5. Yapıştırma iznini verin": "5. Allow pasting",
+ "6. Paylaş menüsü": "6. Share sheet",
+ "7. Siri ve hızlı eylemler": "7. Siri and quick actions",
+ "30 gün": "30 days", "60 gün": "60 days", "90 gün": "90 days",
+ "ARŞİV": "ARCHIVED", "Adres": "Address", "Algılanan tür": "Detected type", "Alışveriş": "Shopping",
+ "Alışveriş listesi": "Shopping list", "Ana ekran": "Home Screen",
+ "Ana ekranda boş bir yere basılı tutun, Düzenle > Widget Ekle > Clips. \"+ Panodan Kaydet\" düğmesi Clips'i bir anlığına açar, panoyu kaydeder ve \"Kaydedildi\" ekranını gösterir. Kilit ekranına ve iOS 18 Kontrol Merkezi'ne de ekleyebilirsiniz.":
+   "Touch and hold an empty spot on the Home Screen, then Edit > Add Widget > Clips. The \"+ Save Clipboard\" button opens Clips for a moment, saves the clipboard and shows the \"Saved\" screen. You can also add it to the Lock Screen and the iOS 18 Control Center.",
+ "App Group etkin değil: klip uygulamada görünmeyebilir. README'deki App Group adımını yapın.": "App Group is not active: the clip may not appear in the app. Follow the App Group step in the README.",
+ "App Group kapalı: widget ve paylaş eklentisi verileri göremez": "App Group off: widget and share extension can't see your data",
+ "Ara": "Search", "Ara · type:link tag:iş": "Search · type:link tag:work", "Arkaya Dokun": "Back Tap",
+ "Arşiv (Logbook)": "Archive (Logbook)", "Arşiv Memuru": "Archivist", "Arşive kaldırıldı": "Archived",
+ "Arşivle": "Archive", "Arşivlediğiniz klipler burada saklanır.": "Clips you archive are kept here.", "Arşivlendi": "Archived",
+ "Ataç Çırağı": "Paperclip Apprentice", "Ayarlar": "Settings",
+ "Ayarlar > Clips > Diğer Uygulamalardan Yapıştır > İzin Ver seçilirse widget ve Kontrol Merkezi düğmesi her seferinde \"Yapıştırmaya izin ver\" sormaz.":
+   "If you choose Settings > Clips > Paste from Other Apps > Allow, the widget and Control Center button won't ask \"Allow Paste\" every time.",
+ "Ayarlar'ı aç": "Open Settings", "Aç": "Open", "Açık": "Light",
+ "Açıkken kartlar türlerine göre gazete kupürü, posta kartı, terminal, film şeridi, plak, fiş ve yapışkan not gibi görünür.": "When on, cards look like newspaper clippings, postcards, terminals, film strips, records, receipts and sticky notes depending on their type.",
+ "Bağlantı": "Link", "Bağlantılar": "Links", "Bağlantıyı aç": "Open link",
+ "Başka bir kelime ya da type:, tag: kısayollarını deneyin.": "Try another word or the type:, tag: shortcuts.",
+ "Başlayalım": "Let's go", "Başlık": "Title", "Başlık (isteğe bağlı)": "Title (optional)", "Başlık ekle": "Add title",
+ "Bilgi": "Info", "Bilgiler": "Details", "Bir klibi uzun basıp yıldızlayın.": "Touch and hold a clip to star it.",
+ "Bir şey kopyalayın ve aşağıdaki Yapıştır düğmesine basın ya da herhangi bir uygulamada Paylaş > Clips'i seçin.": "Copy something and tap the Paste button below, or choose Share > Clips in any app.",
+ "Bitti": "Done", "Boyut": "Size", "Boşalt": "Empty", "Bu bölüm boş": "Nothing here yet",
+ "Bu gün klip kaydedilmemiş.": "No clips saved on this day.", "Bu işlem geri alınamaz.": "This can't be undone.",
+ "Bu türde kaydedilmiş klip yok.": "No clips of this type.", "Clips ayarlarını aç": "Open Clips settings",
+ "Clips hiçbir veriyi sunucuya göndermez, takip yapmaz. Bağlantı önizlemesi için yalnızca bağlantının kendi sitesine istek gider.": "Clips sends no data to any server and does no tracking. Link previews only contact the linked site itself.",
+ "Clips · Kilit Ekranı": "Clips · Lock Screen", "Clips'e Kaydet": "Save to Clips", "Clips'e hoş geldiniz": "Welcome to Clips",
+ "Clips'i Aç": "Open Clips", "Clips'i açar ve panodaki içeriği otomatik kaydeder.": "Opens Clips and saves the clipboard automatically.",
+ "Clips: panodan kaydet": "Clips: save clipboard", "Daha fazla": "More", "Desteklenen içerik bulunamadı": "No supported content found",
+ "Diyafram": "Aperture", "Diğer Uygulamalardan Yapıştır": "Paste from Other Apps",
+ "Diğer Uygulamalardan Yapıştır: İzin Ver": "Paste from Other Apps: Allow", "Dokunma": "Touch",
+ "Dokununca Clips açılır ve panoyu kaydeder.": "Tap to open Clips and save the clipboard.",
+ "Dosya": "File", "Dosya seç": "Choose file", "Dosyalar": "Files", "Dosyalar: Pano": "Files: Clipboard", "Düzen": "Organize",
+ "Düzenle": "Edit",
+ "Düzenlenmemiş (başlık, not, etiket, klasör eklenmemiş), sabitlenmemiş ve favori olmayan klipler seçilen süre sonunda çöpe gider. Çöp 30 gün sonra boşalır.": "Unedited (no title, note, tag or folder), unpinned, non-favorite clips move to Trash after the chosen period. Trash empties after 30 days.",
+ "E-posta": "Email", "E-posta yaz": "Write email", "Eklendi": "Added", "En eski": "Oldest", "En iyi": "Best", "En yeni": "Newest",
+ "En yüksek seviyedesiniz!": "You're at the top level!", "Erişilebilirlik": "Accessibility", "Etiketler": "Tags",
+ "Etiketler (virgülle)": "Tags (comma separated)", "Eylem Düğmesi": "Action Button",
+ "Eylem Ekle: Clips'e Kaydet": "Add Action: Save to Clips", "Eylem Ekle: Panoyu Al": "Add Action: Get Clipboard",
+ "Eğlence modu": "Fun mode", "Favori": "Favorite", "Favoriden çıkar": "Unfavorite", "Favoriler": "Favorites",
+ "Fotoğraf": "Photo", "Fotoğraf veya video seç": "Choose photo or video", "GIF'ler": "GIFs", "Gece": "Night",
+ "Geri al": "Restore", "Gizlilik": "Privacy", "Grafit": "Graphite", "Görünüm": "Appearance", "Gül": "Rose",
+ "Gün Batımı": "Sunset", "Güneş": "Sun", "Haritada göster": "Show in Maps", "Henüz favori yok": "No favorites yet",
+ "Henüz klip yok": "No clips yet", "Henüz klip yok.": "No clips yet.", "Hepsini kalıcı sil": "Delete all permanently",
+ "Her seferinde \"Yapıştırmaya izin ver\" sorusu çıkmasın diye izni kalıcı açın.": "Allow it permanently so \"Allow Paste\" doesn't ask every time.",
+ "Her Şeyi Bilen": "Know-It-All", "Izgara görünümü": "Grid view", "Kalıcı sil": "Delete permanently", "Kamera": "Camera",
+ "Kanarya": "Canary", "Kapalı": "Off", "Kapat": "Close", "Kaydedildi": "Saved", "Kaydet": "Save", "Kağıt Kesiği": "Paper Cut",
+ "Kestirme": "Shortcut", "Kestirmeler": "Shortcuts",
+ "Kestirmeler uygulamasında yeni kestirme açın, iki eylem ekleyin ve adını \"Clips'e Kaydet\" yapın.": "Create a new shortcut in the Shortcuts app, add two actions and name it \"Save to Clips\".",
+ "Kestirmeler'i aç": "Open Shortcuts", "Klasör": "Folder", "Klasör adı": "Folder name", "Klasör boş": "Folder is empty",
+ "Klasör yok": "No folders", "Klasöre taşı": "Move to folder", "Klasörler": "Folders", "Klasörsüz": "No folder",
+ "Klasörü Düzenle": "Edit Folder", "Klip detayında \"Klasöre taşı\" ile ekleyin.": "Add clips with \"Move to folder\" in clip details.",
+ "Kliplerimi Göster": "Show My Clips", "Kliplerinizi düzenlemek için bir klasör oluşturun.": "Create a folder to organize your clips.",
+ "Kod": "Code", "Koleksiyoncu": "Collector", "Konum": "Location", "Kopyala": "Copy",
+ "Kopyaladığınız her şeyi tek yerde, türüne göre düzenli tutar.": "Keeps everything you copy in one place, sorted by type.",
+ "Kopyalandı": "Copied", "Koyu": "Dark", "Kupür Avcısı": "Clipping Hunter", "Kurulum": "Setup", "Kurulum rehberi": "Setup guide",
+ "Kurulum rehberini aç": "Open setup guide", "Kütüphaneci": "Librarian", "Lavanta": "Lavender", "Limon": "Lemon",
+ "Liste görünümü": "List view", "Logbook boş": "Logbook is empty", "Makale": "Article", "Menü": "Menu", "Metin": "Text",
+ "Mor-Mavi": "Purple-Blue", "Müzik": "Music", "Nane": "Mint", "Neden kestirme?": "Why a shortcut?", "Not": "Note",
+ "Not ekle": "Add note", "Not, bağlantı ya da kod yazın…": "Write a note, link or code…", "Odak": "Focal length",
+ "Okyanus": "Ocean", "Otomatik temizlik": "Auto clean-up", "Pano boş": "Clipboard is empty", "Pano izni": "Clipboard permission",
+ "Panodaki içeriği Clips'e kaydeder.": "Saves the clipboard to Clips.",
+ "Panodakini tek dokunuşla kaydedin, son klipleri görün.": "Save the clipboard with one tap and see recent clips.",
+ "Panodan Kaydet": "Save Clipboard", "Panodan kaydet": "Save clipboard", "Panodan kaydetmek için dokunun": "Tap to save the clipboard",
+ "Panodan yapıştır": "Paste from clipboard", "Panoyu Al": "Get Clipboard", "Paylaş": "Share",
+ "Paylaşılan alan (App Group) etkin": "Shared space (App Group) active", "Pozlama": "Exposure", "Quick Look ile aç": "Open with Quick Look",
+ "Renk": "Color", "Renk profili": "Color profile", "Resim": "Image", "Resim kaydedildi": "Image saved", "Resimler": "Images",
+ "Sabitle": "Pin", "Sabitlemeyi kaldır": "Unpin", "Sabitlendi": "Pinned",
+ "Safari, Fotoğraflar ya da herhangi bir uygulamada Paylaş > Clips'e Kaydet. Başlık, not, klasör ve etiket ekleyip tek dokunuşla kaydedin. Clips listede yoksa paylaş menüsünün sonundaki \"Diğer\"den ekleyin.": "In Safari, Photos or any app tap Share > Save to Clips. Add a title, note, folder and tags and save with one tap. If Clips isn't listed, add it from \"More\" at the end of the share sheet.",
+ "Sayfa": "Pages", "Seri": "Streak", "Seviyeler": "Levels", "Sil": "Delete", "Silinen klipler 30 gün burada kalır.": "Deleted clips stay here for 30 days.",
+ "Simge": "Icon", "Sistem": "System", "Sonraki ay": "Next month", "Önceki ay": "Previous month", "Sonuç yok": "No results", "Sosyal": "Social",
+ "Süre": "Duration", "Sürüm": "Version", "Sırala": "Sort", "Takvim": "Calendar", "Tarih": "Date", "Telefon": "Phone", "Tema": "Theme",
+ "Temizlik": "Clean-up", "Titreşim (haptik)": "Haptics", "Toplam": "Total", "Tümü": "All", "Tür dağılımı": "Type breakdown",
+ "Türe göre": "By type", "Türü değiştir": "Change type", "Uygulama": "App", "Uygulama simgesi": "App icon",
+ "Uygulamadan çıkmak için ekranın altından yukarı kaydırın.": "Swipe up from the bottom of the screen to leave the app.",
+ "Vazgeç": "Cancel",
+ "Verilen metni, bağlantıyı veya dosyaları Clips'e kaydeder. Kestirmeler'deki \"Panoyu Al\" eylemiyle birlikte kullanın.": "Saves the given text, link or files to Clips. Use it with the \"Get Clipboard\" action in Shortcuts.",
+ "Videolar": "Videos", "Widget Ekle": "Add Widget", "Yanlış tanınan klibin türünü değiştirir": "Changes the type of a misrecognized clip",
+ "Yapı": "Build", "Yapıştır düğmesi \"Yapıştırmaya izin ver\" uyarısı göstermez.": "The Paste button doesn't show the \"Allow Paste\" alert.",
+ "Yeni Klasör": "New Folder", "Yeni Klip": "New Clip", "Yeni klasör": "New folder", "Yeni klip ekle": "Add new clip",
+ "Yeni not": "New note", "Zaten kayıtlı": "Already saved",
+ "\"Hey Siri, panoyu Clips'e kaydet\" deyin. Uygulama simgesine uzun basınca Panodan Kaydet, Yeni Not ve Ara hızlı eylemleri çıkar.": "Say \"Hey Siri, save clipboard to Clips\". Touch and hold the app icon for the Save Clipboard, New Note and Search quick actions.",
+ "iCloud senkronu açık": "iCloud sync on", "iCloud senkronu kapalı (yalnızca bu cihaz)": "iCloud sync off (this device only)",
+ "iOS güvenlik kuralı gereği hiçbir uygulama panoyu arka planda sessizce okuyamaz. Kestirmeler uygulaması ise panoyu okuyabilir. Bu yüzden \"Panoyu Al\" + \"Clips'e Kaydet\" kestirmesi Clips'i hiç açmadan kaydeder.": "iOS security rules don't let any app silently read the clipboard in the background. The Shortcuts app can, so a \"Get Clipboard\" + \"Save to Clips\" shortcut saves without opening Clips.",
+ "iPhone 15 Pro ve sonrası: yan taraftaki Eylem Düğmesi'ne basılı tutunca kaydetsin.": "iPhone 15 Pro and later: press and hold the Action button on the side to save.",
+ "iPhone'un arkasına iki ya da üç kez dokununca kestirme çalışsın.": "Run the shortcut by double or triple tapping the back of your iPhone.",
+ "Web": "Web", "Video": "Video", "GIF": "GIF", "Quick Look": "Quick Look", "Clips": "Clips",
+ "Arşiv (Logbook)": "Archive (Logbook)", "Çöp Kutusu": "Trash", "Çöp kutusu boş": "Trash is empty",
+ "Çöp kutusu boşaltılsın mı?": "Empty the Trash?", "Çöp kutusuna taşındı": "Moved to Trash", "Çöpe at": "Move to Trash",
+ "Çözünürlük": "Resolution", "Örnek bağlantı": "Sample link", "İstatistikler": "Statistics", "İçerik okunuyor…": "Reading content…",
+ "Bu bölüm boş ": "Nothing here", "Ayarlar ": "Settings",
+ "Dosyalar ": "Files", "Fotoğraf ": "Photo", "Kilit Ekranı": "Lock Screen", "Ara ": "Search",
+ "Yeni klip": "New clip", "Etiketler ": "Tags", "Kurulum ": "Setup", "Bağlantı ": "Link",
+ "Uygulamadan ": "App",
+}
+# Sondaki boşluklu yinelenenleri temizle
+SOZLUK = {k: v for k, v in SOZLUK.items() if not k.endswith(" ")}
+
+
+def katalog():
+    strings = {}
+    for tr, en in sorted(SOZLUK.items()):
+        strings[tr] = {"localizations": {"en": {"stringUnit": {"state": "translated", "value": en}}}}
+    return {"sourceLanguage": "tr", "strings": strings, "version": "1.0"}
+
+
+if __name__ == "__main__":
+    kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    for yol in ["Clips/Resources/Localizable.xcstrings", "ClipsKit/Localizable.xcstrings",
+                "ClipsWidgets/Localizable.xcstrings", "ClipsShare/Localizable.xcstrings"]:
+        with open(os.path.join(kok, yol), "w", encoding="utf-8") as f:
+            json.dump(katalog(), f, ensure_ascii=False, indent=2, sort_keys=True)
+        print(yol)

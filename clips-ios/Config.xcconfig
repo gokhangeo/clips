@@ -1,0 +1,32 @@
+// =====================================================================
+// Clips — TEK AYAR DOSYASI
+// Müdürüm, kendi hesabınıza göre yalnızca bu dosyadaki ilk iki satırı değiştirin:
+//   CLIPS_TEAM_ID       : developer.apple.com > Account > Membership > Team ID (10 karakter)
+//   CLIPS_BUNDLE_PREFIX : Bundle ID'lerin ön eki (com.KULLANICIADI)
+// Diğer tüm kimlikler (uygulama, widget, paylaş eklentisi, App Group, iCloud) buradan türetilir.
+// =====================================================================
+
+CLIPS_TEAM_ID = RDYFR8KV2N
+CLIPS_BUNDLE_PREFIX = com.gokhan
+
+CLIPS_APP_BUNDLE_ID = $(CLIPS_BUNDLE_PREFIX).clips
+CLIPS_WIDGET_BUNDLE_ID = $(CLIPS_APP_BUNDLE_ID).widgets
+CLIPS_SHARE_BUNDLE_ID = $(CLIPS_APP_BUNDLE_ID).share
+CLIPS_KIT_BUNDLE_ID = $(CLIPS_APP_BUNDLE_ID).kit
+CLIPS_APP_GROUP = group.$(CLIPS_BUNDLE_PREFIX).clips
+CLIPS_ICLOUD_CONTAINER = iCloud.$(CLIPS_BUNDLE_PREFIX).clips
+
+// İsteğe bağlı CloudKit senkronu. Varsayılan KAPALI (NO). Açmak için YES yapın ve
+// App ID'lerde iCloud (CloudKit) yeteneğini + CLIPS_ICLOUD_CONTAINER kapsayıcısını açın.
+CLIPS_CLOUDKIT = NO
+
+// Sürüm (derleme betikleri CURRENT_PROJECT_VERSION değerini otomatik artırır)
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+DEVELOPMENT_TEAM = $(CLIPS_TEAM_ID)
+
+// Elle imzalamada kullanılacak provisioning profile adları (GitHub Actions doldurur; boşsa otomatik imzalama).
+CLIPS_PROFILE_APP =
+CLIPS_PROFILE_WIDGET =
+CLIPS_PROFILE_SHARE =

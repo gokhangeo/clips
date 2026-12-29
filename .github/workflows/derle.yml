@@ -1,0 +1,58 @@
+# Clips iOS — imzasız derleme (açık depo: GitHub'ın macOS makineleri ücretsiz ve sınırsız).
+# Çıktı: "clips-1.N" sürümüne Clips-unsigned-1.N.zip (Payload/Clips.app).
+# İmza ve kurulum sayfası özel depoda (gokhangeo/rea > Clips imza) Oracle sunucusunda yapılır.
+name: Derle
+
+on:
+  push:
+    branches: [main]
+    paths: ["clips-ios/**", ".github/workflows/derle.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: clips-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: |
+          brew install xcodegen xcbeautify
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+          # Sürüm: rea'daki son Clips sürümü 1.3 idi; buradan devam.
+          NO=$(( 3 + GITHUB_RUN_NUMBER ))
+          echo "NO=$NO" >> "$GITHUB_ENV"; echo "Sürüm 1.$NO"
+      - name: Derle (imzasız)
+        run: |
+          set -o pipefail
+          sed -i '' -e "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = ${NO}/" -e "s/^MARKETING_VERSION = .*/MARKETING_VERSION = 1.${NO}/" Config.xcconfig
+          xcodegen generate
+          xcodebuild -project Clips.xcodeproj -scheme Clips -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/xc \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee derleme.log | xcbeautify
+          U=build/xc/Build/Products/Release-iphoneos/Clips.app
+          test -d "$U/PlugIns/ClipsWidgets.appex" && test -d "$U/PlugIns/ClipsShare.appex" && test -d "$U/Frameworks/ClipsKit.framework"
+          rm -rf Payload && mkdir Payload && cp -R "$U" Payload/
+          ditto -c -k --keepParent Payload "Clips-unsigned-1.${NO}.zip"
+      - name: Hataları göster
+        if: failure()
+        run: grep -E "error:" -A3 derleme.log | head -200 || true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: clips-1.${{ env.NO }}
+          name: Clips 1.${{ env.NO }} (imzasız)
+          files: clips-ios/Clips-unsigned-*.zip
+          body: İmzasız derleme. İmzalı sürüm https://gokhangeo.github.io/imzali/ sayfasına konur.
